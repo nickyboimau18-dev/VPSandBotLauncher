@@ -72,7 +72,8 @@ class _LiveClockBadgeState extends State<LiveClockBadge> {
     });
   }
 
-  DateTime _getWitaTime() => DateTime.now().toUtc().add(const Duration(hours: 8));
+  DateTime _getWitaTime() =>
+      DateTime.now().toUtc().add(const Duration(hours: 8));
 
   @override
   void dispose() {
@@ -551,6 +552,99 @@ class _AuthScreenState extends State<AuthScreen> {
                     ],
                   ),
                 ),
+                if (savedServers.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: bgCard,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: borderSoft),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "⚡ 𝙇𝙊𝙂𝙄𝙉 𝘾𝙀𝙋𝘼𝙏 (𝙑𝙋𝙎 𝙏𝙀𝙍𝙎𝙄𝙈𝙋𝘼𝙉)",
+                          style: biStyle(size: 12, color: blueDeep),
+                        ),
+                        const SizedBox(height: 10),
+                        ...savedServers.map(
+                          (srv) => Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Btn3D(
+                                    "🖥 ${srv['usn']}@${srv['ip']}:${srv['port']}",
+                                    blueLight,
+                                    blueDeep,
+                                    () => Navigator.pushReplacement(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => SplashGraffiti(srv),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Btn3D(
+                                  "🗑",
+                                  redLight,
+                                  redPrimary,
+                                  () => _deleteServer(srv['ip']),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 14),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    Btn3D(
+                      "ℹ Info Aplikasi",
+                      amberSoft,
+                      textDark,
+                      () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const SettingsPage(),
+                        ),
+                      ),
+                    ),
+                    Btn3D(
+                      "TG Owner",
+                      bluePrimary,
+                      Colors.white,
+                      () => launchUrl(
+                        Uri.https("t.me", ownerTG),
+                        mode: LaunchMode.externalApplication,
+                      ),
+                    ),
+                    Btn3D(
+                      "WA Owner",
+                      greenWa,
+                      Colors.white,
+                      () => launchUrl(
+                        Uri.https("wa.me", ownerWA),
+                        mode: LaunchMode.externalApplication,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}
                 if (savedServers.isNotEmpty) ...[
                   const SizedBox(height: 14),
                   Container(
@@ -1148,7 +1242,9 @@ if [ -z "\$TARGET" ]; then echo "ERR_NO_FILE"; else echo "OK|\$NODE_BIN|\$(dirna
           );
         } else {
           final parts = info.split('|');
-          final nodeBin = parts[1], workDir = parts[2], fileName = parts[3];
+          final nodeBin = parts[1];
+          final workDir = parts[2];
+          final fileName = parts[3];
           if (mounted) setState(() => currentDir = workDir);
           final runCmd = '''
 screen -S $_screenName -X quit >/dev/null 2>&1 || true
@@ -1453,8 +1549,8 @@ echo "HOST:\$(hostname)"
         for (final line in utf8.decode(r, allowMalformed: true).trim().split('\n')) {
           final idx = line.indexOf(':');
           if (idx != -1) {
-            final key = line.substring(0, idx).trim(),
-                val = line.substring(idx + 1).trim();
+            final key = line.substring(0, idx).trim();
+            final val = line.substring(idx + 1).trim();
             parsed[key] = (key == 'RAMPCT' || key == 'DISKPCT')
                 ? (double.tryParse(val) ?? 0.0).clamp(0.0, 1.0)
                 : (val.isEmpty ? "-" : val);
@@ -1745,7 +1841,8 @@ echo "HOST:\$(hostname)"
                 spacing: 7,
                 runSpacing: 7,
                 children: dirItems.map((item) {
-                  final isDir = item['type'] == 'dir', name = item['name']!;
+                  final isDir = item['type'] == 'dir';
+                  final name = item['name']!;
                   return Btn3D(
                     "${isDir ? '📁' : '📄'} $name",
                     isDir ? amberSoft : blueLight,
@@ -1884,8 +1981,8 @@ echo "HOST:\$(hostname)"
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [1, 2, 3, 4, 5].map((slot) {
-                    final selected = activeSlot == slot,
-                        running = slotStatus[slot] ?? false;
+                    final selected = activeSlot == slot;
+                    final running = slotStatus[slot] ?? false;
                     return Padding(
                       padding: const EdgeInsets.only(right: 7),
                       child: Btn3D(
