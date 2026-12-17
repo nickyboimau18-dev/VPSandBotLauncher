@@ -29,7 +29,7 @@ jobs:
       - name: Generate Project & Pasang Paket Otomatis
         run: |
           mv lib/main.dart /tmp/main_backup.dart
-          flutter create . --platforms=android
+          flutter create . --project-name vpsandbotlauncher --platforms=android
           flutter pub add dartssh2 file_picker shared_preferences url_launcher
           mv /tmp/main_backup.dart lib/main.dart
 
