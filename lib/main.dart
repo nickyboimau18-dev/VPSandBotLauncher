@@ -400,343 +400,252 @@ class _AuthScreenState extends State<AuthScreen> {
         ),
       );
   @override
-  Widget build(BuildContext context) => Scaffold(
-        body: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [bgApp, bgAppBottom],
-            ),
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [bgApp, bgAppBottom],
           ),
-          child: SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.all(20),
-              children: [
-                const Center(child: LiveClockBadge()),
+        ),
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              const Center(child: LiveClockBadge()),
+              const SizedBox(height: 14),
+              Text(
+                "𝙑𝙋𝙎 & 𝙈𝙐𝙇𝙏𝙄-𝘽𝙊𝙏 𝙇𝘼𝙐𝙉𝘾𝙃𝙀𝙍",
+                textAlign: TextAlign.center,
+                style: biStyle(size: 20, color: textDark),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                "𝙏𝙮𝙥𝙚 𝙨𝙤𝙢𝙚𝙩𝙝𝙞𝙣𝙜 𝙩𝙤 𝙨𝙩𝙖𝙧𝙩",
+                textAlign: TextAlign.center,
+                style: biStyle(size: 12, color: bluePrimary),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  color: bgCard,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: borderSoft),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Btn3D(
+                            "SIGN IN",
+                            isIn ? bluePrimary : amberSoft,
+                            isIn ? Colors.white : textDark,
+                            () => setState(() => isIn = true),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Btn3D(
+                            "SIGN UP",
+                            !isIn ? redPrimary : amberSoft,
+                            !isIn ? Colors.white : textDark,
+                            () => setState(() => isIn = false),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: ip,
+                      style: biStyle(size: 13),
+                      decoration: _softInput("IP Address", Icons.dns_rounded),
+                    ),
+                    if (!isIn) ...[
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: port,
+                        keyboardType: TextInputType.number,
+                        style: biStyle(size: 13),
+                        decoration: _softInput("Port SSH", Icons.lan_rounded),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: usn,
+                        style: biStyle(size: 13),
+                        decoration:
+                            _softInput("Username", Icons.person_rounded),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: pw,
+                      obscureText: true,
+                      style: biStyle(size: 13),
+                      decoration: _softInput("Password", Icons.lock_rounded),
+                    ),
+                    const SizedBox(height: 16),
+                    Btn3D(
+                      isIn ? "𝙈𝘼𝙎𝙐𝙆 𝙎𝙀𝙍𝙑𝙀𝙍" : "𝙎𝙄𝙈𝙋𝘼𝙉 𝙎𝙀𝙍𝙑𝙀𝙍",
+                      isIn ? bluePrimary : redPrimary,
+                      Colors.white,
+                      () async {
+                        final cleanIp = ip.text.trim();
+                        final cleanPw = pw.text.trim();
+                        if (cleanIp.isEmpty || cleanPw.isEmpty) {
+                          _msg("IP Address dan Password wajib diisi!");
+                          return;
+                        }
+                        final p = await SharedPreferences.getInstance();
+                        if (!isIn) {
+                          await p.setString(
+                            'u_$cleanIp',
+                            jsonEncode({
+                              'port': port.text.trim().isEmpty
+                                  ? "22"
+                                  : port.text.trim(),
+                              'usn': usn.text.trim().isEmpty
+                                  ? "root"
+                                  : usn.text.trim(),
+                              'pw': cleanPw,
+                            }),
+                          );
+                          await _loadData();
+                          _msg(
+                            "VPS berhasil disimpan! Silakan Sign In.",
+                            error: false,
+                          );
+                          setState(() {
+                            isIn = true;
+                            pw.clear();
+                          });
+                          return;
+                        }
+                        final raw = p.getString('u_$cleanIp');
+                        if (raw == null) {
+                          _msg("IP belum terdaftar! Silakan Sign Up dulu.");
+                          return;
+                        }
+                        final d = jsonDecode(raw);
+                        if (d['pw'] != cleanPw) {
+                          _msg("Password salah!");
+                          return;
+                        }
+                        if (mounted) {
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => SplashGraffiti({
+                                'ip': cleanIp,
+                                'port': d['port'],
+                                'usn': d['usn'],
+                                'pw': d['pw'],
+                              }),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              if (savedServers.isNotEmpty) ...[
                 const SizedBox(height: 14),
-                Text(
-                  "𝙑𝙋𝙎 & 𝙈𝙐𝙇𝙏𝙄-𝘽𝙊𝙏 𝙇𝘼𝙐𝙉𝘾𝙃𝙀𝙍",
-                  textAlign: TextAlign.center,
-                  style: biStyle(size: 20, color: textDark),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  "𝙏𝙮𝙥𝙚 𝙨𝙤𝙢𝙚𝙩𝙝𝙞𝙣𝙜 𝙩𝙤 𝙨𝙩𝙖𝙧𝙩",
-                  textAlign: TextAlign.center,
-                  style: biStyle(size: 12, color: bluePrimary),
-                ),
-                const SizedBox(height: 16),
                 Container(
-                  padding: const EdgeInsets.all(18),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: bgCard,
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(color: borderSoft),
                   ),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Btn3D(
-                              "SIGN IN",
-                              isIn ? bluePrimary : amberSoft,
-                              isIn ? Colors.white : textDark,
-                              () => setState(() => isIn = true),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Btn3D(
-                              "SIGN UP",
-                              !isIn ? redPrimary : amberSoft,
-                              !isIn ? Colors.white : textDark,
-                              () => setState(() => isIn = false),
-                            ),
-                          ),
-                        ],
+                      Text(
+                        "⚡ 𝙇𝙊𝙂𝙄𝙉 𝘾𝙀𝙋𝘼𝙏 (𝙑𝙋𝙎 𝙏𝙀𝙍𝙎𝙄𝙈𝙋𝘼𝙉)",
+                        style: biStyle(size: 12, color: blueDeep),
                       ),
-                      const SizedBox(height: 14),
-                      TextField(
-                        controller: ip,
-                        style: biStyle(size: 13),
-                        decoration: _softInput("IP Address", Icons.dns_rounded),
-                      ),
-                      if (!isIn) ...[
-                        const SizedBox(height: 10),
-                        TextField(
-                          controller: port,
-                          keyboardType: TextInputType.number,
-                          style: biStyle(size: 13),
-                          decoration: _softInput("Port SSH", Icons.lan_rounded),
-                        ),
-                        const SizedBox(height: 10),
-                        TextField(
-                          controller: usn,
-                          style: biStyle(size: 13),
-                          decoration:
-                              _softInput("Username", Icons.person_rounded),
-                        ),
-                      ],
                       const SizedBox(height: 10),
-                      TextField(
-                        controller: pw,
-                        obscureText: true,
-                        style: biStyle(size: 13),
-                        decoration: _softInput("Password", Icons.lock_rounded),
-                      ),
-                      const SizedBox(height: 16),
-                      Btn3D(
-                        isIn ? "𝙈𝘼𝙎𝙐𝙆 𝙎𝙀𝙍𝙑𝙀𝙍" : "𝙎𝙄𝙈𝙋𝘼𝙉 𝙎𝙀𝙍𝙑𝙀𝙍",
-                        isIn ? bluePrimary : redPrimary,
-                        Colors.white,
-                        () async {
-                          final cleanIp = ip.text.trim();
-                          final cleanPw = pw.text.trim();
-                          if (cleanIp.isEmpty || cleanPw.isEmpty) {
-                            _msg("IP Address dan Password wajib diisi!");
-                            return;
-                          }
-                          final p = await SharedPreferences.getInstance();
-                          if (!isIn) {
-                            await p.setString(
-                              'u_$cleanIp',
-                              jsonEncode({
-                                'port': port.text.trim().isEmpty
-                                    ? "22"
-                                    : port.text.trim(),
-                                'usn': usn.text.trim().isEmpty
-                                    ? "root"
-                                    : usn.text.trim(),
-                                'pw': cleanPw,
-                              }),
-                            );
-                            await _loadData();
-                            _msg(
-                              "VPS berhasil disimpan! Silakan Sign In.",
-                              error: false,
-                            );
-                            setState(() {
-                              isIn = true;
-                              pw.clear();
-                            });
-                            return;
-                          }
-                          final raw = p.getString('u_$cleanIp');
-                          if (raw == null) {
-                            _msg("IP belum terdaftar! Silakan Sign Up dulu.");
-                            return;
-                          }
-                          final d = jsonDecode(raw);
-                          if (d['pw'] != cleanPw) {
-                            _msg("Password salah!");
-                            return;
-                          }
-                          if (mounted) {
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => SplashGraffiti({
-                                  'ip': cleanIp,
-                                  'port': d['port'],
-                                  'usn': d['usn'],
-                                  'pw': d['pw'],
-                                }),
+                      ...savedServers.map(
+                        (srv) => Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Btn3D(
+                                  "🖥 ${srv['usn']}@${srv['ip']}:${srv['port']}",
+                                  blueLight,
+                                  blueDeep,
+                                  () => Navigator.pushReplacement(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => SplashGraffiti(srv),
+                                    ),
+                                  ),
+                                ),
                               ),
-                            );
-                          }
-                        },
+                              const SizedBox(width: 6),
+                              Btn3D(
+                                "🗑",
+                                redLight,
+                                redPrimary,
+                                () => _deleteServer(srv['ip']),
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
-                if (savedServers.isNotEmpty) ...[
-                  const SizedBox(height: 14),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: bgCard,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: borderSoft),
+              ],
+              const SizedBox(height: 14),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  Btn3D(
+                    "ℹ Info Aplikasi",
+                    amberSoft,
+                    textDark,
+                    () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const SettingsPage(),
+                      ),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "⚡ 𝙇𝙊𝙂𝙄𝙉 𝘾𝙀𝙋𝘼𝙏 (𝙑𝙋𝙎 𝙏𝙀𝙍𝙎𝙄𝙈𝙋𝘼𝙉)",
-                          style: biStyle(size: 12, color: blueDeep),
-                        ),
-                        const SizedBox(height: 10),
-                        ...savedServers.map(
-                          (srv) => Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Btn3D(
-                                    "🖥 ${srv['usn']}@${srv['ip']}:${srv['port']}",
-                                    blueLight,
-                                    blueDeep,
-                                    () => Navigator.pushReplacement(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => SplashGraffiti(srv),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Btn3D(
-                                  "🗑",
-                                  redLight,
-                                  redPrimary,
-                                  () => _deleteServer(srv['ip']),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
+                  ),
+                  Btn3D(
+                    "TG Owner",
+                    bluePrimary,
+                    Colors.white,
+                    () => launchUrl(
+                      Uri.https("t.me", ownerTG),
+                      mode: LaunchMode.externalApplication,
+                    ),
+                  ),
+                  Btn3D(
+                    "WA Owner",
+                    greenWa,
+                    Colors.white,
+                    () => launchUrl(
+                      Uri.https("wa.me", ownerWA),
+                      mode: LaunchMode.externalApplication,
                     ),
                   ),
                 ],
-                const SizedBox(height: 14),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    Btn3D(
-                      "ℹ Info Aplikasi",
-                      amberSoft,
-                      textDark,
-                      () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const SettingsPage(),
-                        ),
-                      ),
-                    ),
-                    Btn3D(
-                      "TG Owner",
-                      bluePrimary,
-                      Colors.white,
-                      () => launchUrl(
-                        Uri.https("t.me", ownerTG),
-                        mode: LaunchMode.externalApplication,
-                      ),
-                    ),
-                    Btn3D(
-                      "WA Owner",
-                      greenWa,
-                      Colors.white,
-                      () => launchUrl(
-                        Uri.https("wa.me", ownerWA),
-                        mode: LaunchMode.externalApplication,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
-      );
-}
-                if (savedServers.isNotEmpty) ...[
-                  const SizedBox(height: 14),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: bgCard,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: borderSoft),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "⚡ 𝙇𝙊𝙂𝙄𝙉 𝘾𝙀𝙋𝘼𝙏 (𝙑𝙋𝙎 𝙏𝙀𝙍𝙎𝙄𝙈𝙋𝘼𝙉)",
-                          style: biStyle(size: 12, color: blueDeep),
-                        ),
-                        const SizedBox(height: 10),
-                        ...savedServers.map(
-                          (srv) => Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Btn3D(
-                                    "🖥 ${srv['usn']}@${srv['ip']}:${srv['port']}",
-                                    blueLight,
-                                    blueDeep,
-                                    () => Navigator.pushReplacement(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => SplashGraffiti(srv),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                Btn3D(
-                                  "🗑",
-                                  redLight,
-                                  redPrimary,
-                                  () => _deleteServer(srv['ip']),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 14),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    Btn3D(
-                      "ℹ Info Aplikasi",
-                      amberSoft,
-                      textDark,
-                      () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const SettingsPage(),
-                        ),
-                      ),
-                    ),
-                    Btn3D(
-                      "TG Owner",
-                      bluePrimary,
-                      Colors.white,
-                      () => launchUrl(
-                        Uri.https("t.me", ownerTG),
-                        mode: LaunchMode.externalApplication,
-                      ),
-                    ),
-                    Btn3D(
-                      "WA Owner",
-                      greenWa,
-                      Colors.white,
-                      () => launchUrl(
-                        Uri.https("wa.me", ownerWA),
-                        mode: LaunchMode.externalApplication,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
+      ),
+    );
+  }
 }
 class SplashGraffiti extends StatefulWidget {
   final Map<String, dynamic> s;
@@ -1811,7 +1720,8 @@ echo "HOST:\$(hostname)"
                 ),
               ],
             ),
-          ] else ...[
+          ]
+          else ...[
             Row(
               children: [
                 Btn3D(
